@@ -191,8 +191,7 @@ export function isStageId(value: string | null | undefined): value is StageId {
   return !!value && (STAGE_IDS as string[]).includes(value);
 }
 
-export const THEMES = ['observatory', 'paper'] as const;
-export type Theme = (typeof THEMES)[number];
+export type Theme = 'observatory' | 'paper';
 
 export const SPEEDS = [
   { value: 1, label: '1×', sub: '正常', testId: 'speed-1' },

@@ -18,17 +18,23 @@ Grok and xAI are trademarks of their respective owners.
 The Qwen mark is lightly recoloured for legibility on the dark sky (the original
 royal blue is kept in the hand-drawn theme).
 
-## Fonts (self-hosted, via Fontsource)
+## Fonts (self-hosted, character-sliced subsets)
 
-All four families are licensed under the SIL Open Font License 1.1 and are
-bundled locally — the app makes no third-party font requests at runtime.
+All four families are licensed under the SIL Open Font License 1.1. They are
+bundled locally as four WOFF2 subsets in `src/assets/fonts/` — sliced to the
+characters this page uses by `scripts/subset-fonts.ts` (HarfBuzz via
+[`subset-font`](https://github.com/papandreou/subset-font), BSD-3-Clause) from the
+canonical Google Fonts TTFs in
+[google/fonts](https://github.com/google/fonts). The app makes no third-party
+font requests at runtime. The subset files remain under the OFL like their
+sources.
 
-| Family | Package | Copyright | Licence |
+| Family | Source file | Copyright | Licence |
 | --- | --- | --- | --- |
-| Space Grotesk Variable | `@fontsource-variable/space-grotesk` | The Space Grotesk Project Authors | SIL OFL 1.1 |
-| JetBrains Mono Variable | `@fontsource-variable/jetbrains-mono` | The JetBrains Mono Project Authors | SIL OFL 1.1 |
-| Noto Sans SC Variable | `@fontsource-variable/noto-sans-sc` | The Noto Sans SC Project Authors | SIL OFL 1.1 |
-| ZCOOL KuaiLe | `@fontsource/zcool-kuaile` | Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile) | SIL OFL 1.1 |
+| Space Grotesk Variable | `ofl/spacegrotesk/SpaceGrotesk[wght].ttf` | The Space Grotesk Project Authors | SIL OFL 1.1 |
+| JetBrains Mono Variable | `ofl/jetbrainsmono/JetBrainsMono[wght].ttf` | The JetBrains Mono Project Authors | SIL OFL 1.1 |
+| Noto Sans SC Variable | `ofl/notosanssc/NotoSansSC[wght].ttf` | The Noto Sans SC Project Authors | SIL OFL 1.1 |
+| ZCOOL KuaiLe | `ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf` | Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile) | SIL OFL 1.1 |
 
 ## Libraries
 
@@ -40,5 +46,6 @@ bundled locally — the app makes no third-party font requests at runtime.
 | [Bun](https://bun.sh) | MIT | Package manager & scripts |
 | [Playwright](https://playwright.dev) | Apache-2.0 | End-to-end tests (dev only) |
 | [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | MIT | Cloudflare deployment (dev only) |
+| [subset-font](https://github.com/papandreou/subset-font) | BSD-3-Clause | Font subsetting script (dev only) |
 
 The full licence texts are shipped inside each package in `node_modules/`.

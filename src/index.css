@@ -3,6 +3,37 @@
    Theme 1: 深空天文台 (observatory) · Theme 2: 原版手绘梗图 (paper)
    ========================================================================== */
 
+/* Self-hosted, character-sliced WOFF2 builds (see scripts/subset-fonts.ts).
+   Four files instead of Fontsource's ~300 chunks: the page loads what it shows. */
+@font-face {
+  font-family: 'Noto Sans SC Variable';
+  src: url('./assets/fonts/noto-sans-sc-subset.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  src: url('./assets/fonts/space-grotesk-subset.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  src: url('./assets/fonts/jetbrains-mono-subset.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ZCOOL KuaiLe';
+  src: url('./assets/fonts/zcool-kuaile-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-sans: 'Noto Sans SC Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-display: 'Space Grotesk Variable', 'Noto Sans SC Variable', 'PingFang SC', sans-serif;
@@ -60,10 +91,6 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-}
-
 kbd {
   display: inline-block;
   padding: 1px 5px;
@@ -99,6 +126,7 @@ kbd {
   --ink-soft: #a9b8d6;
   --ink-faint: #687a9f;
   --panel: rgba(10, 17, 36, 0.66);
+  --panel-solid: #0c1429;
   --panel-border: rgba(128, 158, 255, 0.17);
   --hairline: rgba(128, 158, 255, 0.12);
   --chip-bg: rgba(128, 158, 255, 0.08);
@@ -107,8 +135,8 @@ kbd {
   --accent-3: #6fe0ff;
   --focus: #a8cdff;
   --stage-solid: #081021;
-  --log-bg: linear-gradient(180deg, rgba(15, 25, 49, 0.86), rgba(6, 11, 24, 0.92));
-  --dock-bg: rgba(8, 14, 30, 0.76);
+  --log-bg: linear-gradient(180deg, rgba(13, 22, 44, 0.96), rgba(6, 11, 24, 0.975));
+  --dock-bg: rgba(8, 14, 30, 0.93);
   --tok-gpt: #8be8c4;
   --tok-claude: #ffb48f;
   --tok-gemini: #9dbdff;
@@ -136,6 +164,7 @@ kbd {
   --ink-soft: #4a4132;
   --ink-faint: #87795f;
   --panel: #fbf5e6;
+  --panel-solid: #fbf5e6;
   --panel-border: #1b1710;
   --hairline: rgba(27, 23, 16, 0.22);
   --chip-bg: rgba(255, 250, 238, 0.6);
@@ -199,21 +228,6 @@ kbd {
   color: var(--ink);
 }
 
-/* subtle paper grain overlay */
-.paper-texture {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  transition: opacity 0.4s ease;
-}
-.app[data-theme='paper'] .paper-texture {
-  opacity: 0.4;
-}
-
 /* ==========================================================================
    Starfield
    ========================================================================== */
@@ -224,6 +238,7 @@ kbd {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
 }
 .app[data-theme='paper'] .starfield {
   display: none;
@@ -268,13 +283,6 @@ kbd {
   mask-image: radial-gradient(ellipse 70% 66% at 50% 46%, #000 12%, transparent 78%);
 }
 
-.starfield-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 .star--twinkle {
   opacity: var(--star-o, 0.6);
@@ -416,9 +424,7 @@ kbd {
   padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--panel-border);
-  background: var(--panel);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: var(--panel-solid);
 }
 .theme-option {
   display: inline-flex;
@@ -495,6 +501,7 @@ a:focus-visible {
 .stage-card {
   position: relative;
   overflow: hidden;
+  contain: layout paint;
   border-radius: 26px;
   border: 1px solid var(--panel-border);
   background:
@@ -693,9 +700,6 @@ a:focus-visible {
 .stage .node-label .tok {
   fill: var(--tok, var(--ink));
 }
-.stage .node-label--openai {
-  --tok: var(--tok-gpt);
-}
 .stage .node-label--claude {
   --tok: var(--tok-claude);
 }
@@ -704,12 +708,6 @@ a:focus-visible {
 }
 .stage .node-label--deepseek {
   --tok: var(--tok-deepseek);
-}
-.stage .node-label--qwen {
-  --tok: var(--tok-qwen);
-}
-.stage .node-label--grok {
-  --tok: var(--tok-grok);
 }
 .stage .node-label--deepseek {
   font-weight: 740;
@@ -1335,8 +1333,6 @@ a:focus-visible {
   border-radius: 20px;
   border: 1px solid var(--panel-border);
   background: var(--dock-bg);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.6);
 }
 .app[data-theme='paper'] .dock {
@@ -1595,8 +1591,6 @@ a:focus-visible {
   border-radius: 24px;
   border: 1px solid var(--panel-border);
   background: var(--log-bg);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   box-shadow: 0 34px 80px -40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .log::before {
@@ -2108,9 +2102,7 @@ a:focus-visible {
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(2, 5, 14, 0.68);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(2, 5, 14, 0.8);
   animation: fade-in 0.22s ease both;
 }
 .app[data-theme='paper'] .sheet-backdrop {
@@ -2416,9 +2408,7 @@ a:focus-visible {
     padding: 10px 14px;
     border-radius: 15px;
     border: 1px solid var(--panel-border);
-    background: var(--panel);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--panel-solid);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 12.5px;

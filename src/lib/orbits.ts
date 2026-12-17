@@ -1,6 +1,7 @@
 /**
- * Shared orbit math. Desktop uses a 1200 × 900 viewBox, mobile a dedicated
- * 720 × 1540 viewBox with its own (larger) type. Both use clockwise motion:
+ * Shared orbit math. Desktop uses a 1200 × 900 viewBox; mobile uses a dedicated
+ * 720 × 1120 portrait viewBox (cropped around y=340..1460) with larger type.
+ * Both use clockwise motion:
  * top → right → bottom → left on the inner/middle rings, and
  * perihelion → top → aphelion → bottom on the DeepSeek ellipse.
  */
@@ -22,8 +23,6 @@ export interface Layout {
   inner: Ellipse;
   mid: Ellipse;
   outer: Ellipse;
-  /** Where the pin sits when the user has not selected a node. */
-  here: { x: number; y: number };
 }
 
 export const LAYOUTS: Record<LayoutId, Layout> = {
@@ -33,7 +32,6 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     inner: { cx: 470, cy: 490, rx: 104, ry: 90, rot: 0 },
     mid: { cx: 470, cy: 490, rx: 270, ry: 218, rot: 0 },
     outer: { cx: 600, cy: 505, rx: 505, ry: 315, rot: 20 },
-    here: { x: 470 + 104 * Math.SQRT1_2, y: 490 - 90 * Math.SQRT1_2 },
   },
   mobile: {
     id: 'mobile',
@@ -44,7 +42,6 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     inner: { cx: 360, cy: 900, rx: 96, ry: 86, rot: 0 },
     mid: { cx: 360, cy: 900, rx: 250, ry: 240, rot: 0 },
     outer: { cx: 360, cy: 900, rx: 520, ry: 324, rot: 90 },
-    here: { x: 360 + 96 * Math.SQRT1_2, y: 900 - 86 * Math.SQRT1_2 },
   },
 };
 
@@ -71,22 +68,13 @@ export function ellipsePath(e: Ellipse): string {
   ].join(' ');
 }
 
-export const CARDINAL = {
-  top: -Math.PI / 2,
-  right: 0,
-  bottom: Math.PI / 2,
-  left: Math.PI,
-} as const;
-
-export const OUTER_PERI_ANGLE = Math.PI;
-
 /** Eccentricity of the DeepSeek ellipse. */
 export function eccentricity(e: Ellipse): number {
   return Math.sqrt(1 - (e.ry * e.ry) / (e.rx * e.rx));
 }
 
 /** Solve Kepler's equation E − e·sin E = M with Newton–Raphson. */
-export function solveKepler(M: number, e: number): number {
+function solveKepler(M: number, e: number): number {
   let E = M + e * Math.sin(M);
   for (let i = 0; i < 10; i++) {
     const f = E - e * Math.sin(E) - M;
@@ -109,7 +97,7 @@ export function cometPoint(
 ): { x: number; y: number; theta: number; speed: number } {
   const ecc = eccentricity(e);
   const E = solveKepler(M, ecc);
-  const theta = OUTER_PERI_ANGLE + E;
+  const theta = Math.PI + E;
   const p = ellipsePoint(e, theta);
   const speed = (1 + ecc * Math.cos(E)) / Math.sqrt(1 - ecc * ecc);
   return { ...p, theta, speed };
@@ -124,12 +112,6 @@ export function cometTailAngle(e: Ellipse, theta: number): number {
   const y = dx * Math.sin(r) + dy * Math.cos(r);
   return Math.atan2(-y, -x) * (180 / Math.PI);
 }
-
-export function polarToPercent(layout: Layout, p: { x: number; y: number }) {
-  return { left: `${(p.x / layout.viewBox.w) * 100}%`, top: `${(p.y / layout.viewBox.h) * 100}%` };
-}
-
-export const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
 /** Screen-space tangent direction (degrees) of an ellipse at parameter theta. */
 export function ellipseTangentAngle(e: Ellipse, theta: number): number {

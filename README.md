@@ -7,6 +7,8 @@
 ![深空天文台 · 桌面端](docs/preview-desktop.png)
 
 > 纯属娱乐，不代表对各模型的真实评价。
+>
+> 观测日志与 Fact-Check 里引用的 2026 年 12 月圈内新闻、跑分和吐槽，出处与日期都记在 [docs/log-sources.md](docs/log-sources.md)。源码在 [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos)。
 
 ## 可以玩什么
 
@@ -55,6 +57,24 @@ bun run preview      # 本地预览构建产物：http://127.0.0.1:4173
 - 彗星由 `requestAnimationFrame` + 开普勒方程驱动；**暂停时不再调度帧**，同时 CSS 的轨道流光、卫星信号、千问漂浮也都会停住。
 - `prefers-reduced-motion: reduce` 时默认以暂停态载入（仍可手动播放），星点闪烁、抽屉等动画会关闭。
 
+## 性能
+
+第一版做出来之后，专门回头做了一轮优化，功能、无障碍与 11 个 e2e 断言都保持不变。下面是同一台机器、同一个本地预览的无缓存 Chrome 对比：
+
+| 项目 | 优化前 | 优化后 |
+| --- | --- | --- |
+| 冷加载（深空主题）总传输 | ~1.08 MB / 21 个请求 | ~0.44 MB / 7 个请求 |
+| 首次字体请求 | 17 个 woff2 / ~902 kB | 3 个 woff2 / ~329 kB（切到手绘再加载 91 kB） |
+| CSS（未压缩） | 235 kB（其中 195 kB 是 @font-face） | 40 kB（gzip 9.5 kB） |
+| 带 CSS 动画的元素 | 146 个 | 约 38 个 |
+| 大面积 `backdrop-filter` / `mix-blend-mode` | 7 处 | 0 |
+
+- **按需字体子集**：`bun run fonts`（[scripts/subset-fonts.ts](scripts/subset-fonts.ts)）收集 `src/**` 与 `index.html` 中实际出现的字符，用 HarfBuzz（[subset-font](https://github.com/papandreou/subset-font)）把 Google Fonts 的原始可变字体切成 4 个 woff2 放进 `src/assets/fonts/`。发版后不再依赖 Fontsource 的三百分块；大改文案后重跑一次即可。
+- **玻璃感不一定靠实时模糊**：侧栏、dock、主题切换、打开日志按钮和抽屉遮罩的底色改成不透明的面板色；纸面纹理与星空颗粒这两层全屏 `mix-blend-mode` 直接移除；星空与舞台卡片加上 `contain`，把重绘关在自己的盒子里。
+- **只让该动的东西动**：190 颗星里只有约 13 颗在闪，其余保持静态；CSS 动画元素从 146 个降到 38 个；暂停时 rAF 计时器不再调度，CSS 动画停在 `animation-play-state: paused`。
+- **React 渲染隔离**：`Starfield`、`OrbitStage`、`ObservationPanel`、`BrandIcon` 都用 `memo` 包住，Toast、日志、抽屉等状态变化不再让整张星图重跑；`aria-live` 播报改成派生值，每次选择少一轮 `setState`。
+- 用 `knip` 清了十多个未使用的导出、依赖与死 CSS 规则（如 `THEMES`、`CARDINAL`、`usePrefersReducedMotion`、`BRAND_LABEL`、未用的颜色变体）。
+
 ## 测试
 
 ```bash
@@ -62,6 +82,7 @@ bun run build
 bun run preview      # 一个终端；e2e 若发现 4173 已有预览会直接复用
 bun run test:e2e     # 11 个 Playwright 用例
 bun run screenshots  # 重新生成 docs/ 预览图与 public/og.png（需要预览服务在跑）
+bun run fonts        # 文案有大改时，重新生成 4 个字体子集（会下载原始字体到 .cache/）
 ```
 
 - e2e 覆盖：默认状态、17 个目标各自的日志、图钉移动与 hash 同步、Grok 随机重摇、主题/深链/hashchange/刷新恢复、分享复制、播放暂停与开普勒速度曲线、缩放与 Ctrl+滚轮/拖动平移、键盘与 `aria-live`、手机抽屉与滚动锁、44px 触控目标、reduced motion。
@@ -81,20 +102,22 @@ bun run deploy:dry-run      # 只校验配置并打包，不上传
 - [Cloudflare Workers · Static Assets 的 SPA 路由](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 - [Cloudflare Pages · Build image / Bun 版本](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-本仓库**没有**实际部署，因此没有线上地址，也没有写死任何生产域名或 canonical 链接。
+Cloudflare 上没有实际部署，因此没有写死任何生产域名或 canonical 链接。源码仓库是 [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos)。
 
 ## 项目结构
 
 ```text
 src/
   data/nodes.ts        17 个观测目标、品牌、轨道阶段、速度预设
-  data/logs.ts         17 篇观测日志、13 条 Fact-Check
+  data/logs.ts         17 篇观测日志、15 条 Fact-Check（素材出处见 docs/log-sources.md）
   lib/orbits.ts        桌面/手机两套椭圆几何、开普勒方程、彗尾角度
   lib/stageSpec.ts     每个布局的节点坐标、标签折行、吉克卫星/小行星带参数
   components/          OrbitStage（SVG 星图）、ObservationPanel、MobileSheet、Starfield 等
   hooks/               useMediaQuery / useStageViewport（viewBox 缩放平移）
   index.css            两套主题的全部样式（纯 CSS）
+  assets/fonts/        4 个按字符切片的 WOFF2 子集（bun run fonts 生成）
 scripts/screenshots.ts 预览图与 og.png 生成脚本
+scripts/subset-fonts.ts 字体子集脚本
 tests/cosmos.spec.ts   Playwright 端到端测试
 public/                favicon、manifest、robots、og.png、_headers
 wrangler.jsonc         Cloudflare Workers Static Assets 配置

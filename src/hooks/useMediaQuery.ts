@@ -17,8 +17,3 @@ export function useMediaQuery(query: string, defaultValue = false): boolean {
 
   return matches;
 }
-
-/** True when the visitor asked the OS for reduced motion. */
-export function usePrefersReducedMotion(): boolean {
-  return useMediaQuery('(prefers-reduced-motion: reduce)', false);
-}

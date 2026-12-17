@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { BadgeCheck, Info, LocateFixed, RefreshCw, Telescope } from 'lucide-react';
 import { FACT_CHECKS, LOGS, OBSERVATION_NOTE } from '../data/logs';
 import { QWEN_BODIES, STAGE_IDS, STAGE_NODE_MAP, type Brand, type StageId } from '../data/nodes';
@@ -7,7 +8,7 @@ function pad2(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
 
-export function stageBrand(id: StageId): Brand | null {
+function stageBrand(id: StageId): Brand | null {
   if (id === 'here') return null;
   if (id === 'grok') return 'grok';
   if (id.startsWith('qwen-')) return 'qwen';
@@ -31,7 +32,7 @@ interface ObservationPanelProps {
   onClose?: () => void;
 }
 
-export function ObservationPanel({
+function ObservationPanelImpl({
   stage,
   factIndex,
   onRefreshFact,
@@ -147,3 +148,5 @@ export function ObservationPanel({
     </article>
   );
 }
+
+export const ObservationPanel = memo(ObservationPanelImpl);

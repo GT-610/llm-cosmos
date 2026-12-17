@@ -1,7 +1,7 @@
 import type { StageId } from '../data/nodes';
 import type { LayoutId } from './orbits';
 
-export type LabelAnchor = 'start' | 'middle' | 'end';
+type LabelAnchor = 'start' | 'middle' | 'end';
 
 export interface NodeSpot {
   x: number;
@@ -11,7 +11,7 @@ export interface NodeSpot {
   label: { x: number; y: number; anchor: LabelAnchor; size: number; lh: number };
 }
 
-export interface QwenSpot {
+interface QwenSpot {
   id: StageId;
   x: number;
   y: number;

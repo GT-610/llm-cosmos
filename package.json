@@ -24,24 +24,21 @@
     "deploy": "bun run build && bun node_modules/wrangler/bin/wrangler.js deploy",
     "deploy:dry-run": "bun run build && bun node_modules/wrangler/bin/wrangler.js deploy --dry-run",
     "test:e2e": "bunx playwright test",
-    "screenshots": "bun run scripts/screenshots.ts"
+    "screenshots": "bun run scripts/screenshots.ts",
+    "fonts": "bun run scripts/subset-fonts.ts"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/noto-sans-sc": "^5.3.2",
-    "@fontsource-variable/space-grotesk": "^5.3.1",
-    "@fontsource/zcool-kuaile": "^5.3.1",
     "lucide-react": "^1.93.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@lobehub/icons-static-svg": "^1.107.0",
     "@playwright/test": "1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "subset-font": "^2.10.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "wrangler": "^4.173.1"

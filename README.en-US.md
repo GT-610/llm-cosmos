@@ -7,6 +7,8 @@
 ![Deep-space observatory · desktop](docs/preview-desktop.png)
 
 > Just for fun. Not an actual assessment of any model.
+>
+> The December 2026 launches, benchmarks and complaints quoted in the logs and fact-checks are dated and linked in [docs/log-sources.md](docs/log-sources.md). Source code lives at [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos).
 
 ## What you can do
 
@@ -55,6 +57,24 @@ The package manager is pinned to Bun (`packageManager: bun@1.4.5`).
 - The comet is driven by `requestAnimationFrame` and Kepler's equation. **While paused no frames are scheduled**, and the CSS orbit flows, satellite signal and Qwen drift all pause too.
 - With `prefers-reduced-motion: reduce` the app loads paused by default (play still works), and twinkling stars / sheet animations are turned off.
 
+## Performance
+
+After the first working version, there was a deliberate optimisation pass — features, accessibility and the 11 e2e cases stayed the same. Same machine, same local preview, uncached Chrome, before → after:
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Cold-load transfer (deep-space theme) | ~1.08 MB / 21 requests | ~0.44 MB / 7 requests |
+| First font requests | 17 woff2 files / ~902 kB | 3 woff2 files / ~329 kB (91 kB more when switching to paper) |
+| CSS (uncompressed) | 235 kB (195 kB of it `@font-face`) | 40 kB (gzip 9.5 kB) |
+| CSS-animated elements | 146 | about 38 |
+| Large `backdrop-filter` / `mix-blend-mode` layers | 7 | 0 |
+
+- **Font subsets on demand**: `bun run fonts` ([scripts/subset-fonts.ts](scripts/subset-fonts.ts)) collects every character actually present in `src/**` and `index.html`, then uses HarfBuzz ([subset-font](https://github.com/papandreou/subset-font)) to slice the original Google Fonts variable fonts into four woff2 files under `src/assets/fonts/`. Fontsource's 300 chunks are gone; re-run after a large copy change.
+- **Glass does not need a live blur**: the sidebar, dock, theme switch, open-log button and sheet backdrop now use opaque panel colours; both full-screen `mix-blend-mode` layers (paper grain, starfield grain) were removed; the starfield and the stage card use `contain` so their repaints stay inside their own box.
+- **Only animate what must move**: just ~13 of the 190 stars twinkle now, the rest are static; CSS-animated elements dropped from 146 to 38; while paused the rAF clock is not rescheduled and CSS animations sit at `animation-play-state: paused`.
+- **React render isolation**: `Starfield`, `OrbitStage`, `ObservationPanel` and `BrandIcon` are memoised, so toast / log / sheet state changes never re-render the whole chart; the `aria-live` announcement is derived instead of stored, saving one `setState` per selection.
+- Knip cleaned out a dozen unused exports, dependencies and dead CSS rules (e.g. `THEMES`, `CARDINAL`, `usePrefersReducedMotion`, `BRAND_LABEL`, unused colour variants).
+
 ## Tests
 
 ```bash
@@ -62,6 +82,7 @@ bun run build
 bun run preview      # in one terminal; e2e reuses a preview already on 4173
 bun run test:e2e     # 11 Playwright cases
 bun run screenshots  # regenerate docs/ previews and public/og.png (needs the preview server)
+bun run fonts        # rebuild the four font subsets after a big copy change (downloads sources into .cache/)
 ```
 
 - e2e covers: default state, every target's log, pin movement + hash sync, Grok re-rolls, theme/deep link/hashchange/reload, share copy, play/pause + the Kepler speed curve, zoom with Ctrl+wheel only, drag-pan, keyboard and `aria-live`, the mobile sheet + scroll lock, 44px touch targets and reduced motion.
@@ -81,20 +102,22 @@ Cloudflare Pages works too: build command `bun run build`, output directory `dis
 - [Cloudflare Workers · Static Assets single-page application routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 - [Cloudflare Pages · Build image / Bun version](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-This repository has **not** been deployed, so there is no live URL, no production domain and no canonical link baked into the HTML.
+Nothing is deployed on Cloudflare, so there is no production domain and no canonical link baked into the HTML. The source repository is [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos).
 
 ## Project layout
 
 ```text
 src/
   data/nodes.ts        17 targets, brands, orbital stages, speed presets
-  data/logs.ts         17 observation logs, 13 fact-checks
+  data/logs.ts         17 observation logs, 15 fact-checks (sources in docs/log-sources.md)
   lib/orbits.ts        desktop / phone ellipse geometry, Kepler solver, tail angle
   lib/stageSpec.ts     per-layout coordinates, label wraps, Grok + Qwen belt specs
   components/          OrbitStage (SVG chart), ObservationPanel, MobileSheet, Starfield…
   hooks/               useMediaQuery / useStageViewport (viewBox zoom & pan)
   index.css            all styles for both themes (plain CSS)
+  assets/fonts/        four character-sliced WOFF2 subsets (built by bun run fonts)
 scripts/screenshots.ts preview + og.png generator
+scripts/subset-fonts.ts font subsetting script
 tests/cosmos.spec.ts   Playwright end-to-end tests
 public/                favicon, manifest, robots, og.png, _headers
 wrangler.jsonc         Cloudflare Workers Static Assets config

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { mulberry32 } from '../lib/stageSpec';
 
@@ -30,7 +30,7 @@ function buildStars(): { stars: StarDot[]; sparks: Spark[] } {
       y: rand() * 1000,
       r: 0.35 + depth * depth * 1.55,
       o: 0.22 + rand() * 0.62,
-      twinkle: rand() > 0.42,
+      twinkle: rand() > 0.93,
       delay: rand() * 8,
       dur: 3 + rand() * 5,
       hue: rand() > 0.7 ? 1 : 0,
@@ -49,7 +49,7 @@ function buildStars(): { stars: StarDot[]; sparks: Spark[] } {
 }
 
 /** Full-page night sky: deterministic stars, a few sparkles, nebula haze and a faint chart grid. */
-export function Starfield() {
+function StarfieldImpl() {
   const { stars, sparks } = useMemo(buildStars, []);
   return (
     <div className="starfield" aria-hidden="true">
@@ -90,7 +90,8 @@ export function Starfield() {
       </svg>
       <div className="starfield-nebula" />
       <div className="starfield-grid" />
-      <div className="starfield-grain" />
     </div>
   );
 }
+
+export const Starfield = memo(StarfieldImpl);

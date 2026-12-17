@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
@@ -131,7 +131,7 @@ function Satellite(props: { x: number; y: number; layoutId: LayoutId }) {
 
 /* ------------------------------------------------------------------ */
 
-export function OrbitStage({
+function OrbitStageImpl({
   layoutId,
   theme,
   selected,
@@ -737,3 +737,5 @@ export function OrbitStage({
     </div>
   );
 }
+
+export const OrbitStage = memo(OrbitStageImpl);

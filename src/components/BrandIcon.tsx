@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import type { Brand } from '../data/nodes';
 import openaiRaw from '../assets/brands/openai.svg?raw';
@@ -49,7 +49,7 @@ interface BrandIconProps {
  * Brand marks from @lobehub/icons-static-svg (MIT, © LobeHub).
  * Rendered as an inline <svg>, so it also nests inside the orbit <svg>.
  */
-export function BrandIcon({ brand, size = 24, x, y, className, style }: BrandIconProps) {
+function BrandIconImpl({ brand, size = 24, x, y, className, style }: BrandIconProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const inner = useMemo(() => glyphInner(brand, uid), [brand, uid]);
   return (
@@ -68,11 +68,5 @@ export function BrandIcon({ brand, size = 24, x, y, className, style }: BrandIco
   );
 }
 
-export const BRAND_LABEL: Record<Brand, string> = {
-  openai: 'OpenAI',
-  claude: 'Claude',
-  gemini: 'Gemini',
-  deepseek: 'DeepSeek',
-  qwen: 'Qwen',
-  grok: 'Grok',
-};
+
+export const BrandIcon = memo(BrandIconImpl);

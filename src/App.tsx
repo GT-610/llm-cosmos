@@ -25,7 +25,7 @@ import {
   type StageId,
   type Theme,
 } from './data/nodes';
-import { LAYOUTS, type LayoutId } from './lib/orbits';
+import type { LayoutId } from './lib/orbits';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useStageViewport } from './hooks/useStageViewport';
 
@@ -113,7 +113,6 @@ function fallbackCopy(text: string): boolean {
 export default function App() {
   const isCompact = useMediaQuery(COMPACT_QUERY);
   const layoutId: LayoutId = isCompact ? 'mobile' : 'desktop';
-  const layout = LAYOUTS[layoutId];
 
   const [view, setView] = useState<ViewState>(initialView);
   const [playing, setPlaying] = useState<boolean>(() => {
@@ -124,7 +123,6 @@ export default function App() {
   const [factIndex, setFactIndex] = useState<number>(() => Math.floor(Math.random() * FACT_CHECKS.length));
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState('');
 
   const viewport = useStageViewport(layoutId);
   const { zoom, viewBox, zoomBy, zoomIn, zoomOut, reset, panBy, isZoomed } = viewport;
@@ -172,15 +170,6 @@ export default function App() {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', view.theme === 'paper' ? '#f2ebdb' : '#050816');
   }, [view.theme]);
-
-  /* ---------- announcements ---------- */
-  useEffect(() => {
-    if (view.stage === 'here') {
-      setAnnouncement('已定位到：你现在处于这里。正在显示默认观测日志。');
-    } else {
-      setAnnouncement(stageAnnouncement(view.stage));
-    }
-  }, [view.stage]);
 
   /* ---------- sheet behaviour ---------- */
   useEffect(() => {
@@ -278,6 +267,10 @@ export default function App() {
   }, [view]);
 
   const themeStyle = { '--view-factor': isZoomed ? 1 : 0 } as CSSProperties;
+  const announcement =
+    view.stage === 'here'
+      ? '已定位到：你现在处于这里。正在显示默认观测日志。'
+      : stageAnnouncement(view.stage);
 
   return (
     <div
@@ -289,7 +282,6 @@ export default function App() {
       style={themeStyle}
     >
       <Starfield />
-      <div className="paper-texture" aria-hidden="true" />
 
       <header className="topbar">
         <div className="brandlock">
@@ -485,7 +477,7 @@ export default function App() {
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
-      <span className="sr-only" data-layout-marker={layout.id}>
+      <span className="sr-only" data-layout-marker={layoutId}>
         {layoutId === 'mobile' ? '手机竖屏轨道图' : '桌面轨道图'}
       </span>
     </div>
