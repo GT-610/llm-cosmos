@@ -99,10 +99,31 @@ bun run deploy:dry-run      # 只校验配置并打包，不上传
 
 也可以走 Cloudflare Pages：构建命令 `bun run build`，输出目录 `dist`；在构建环境里设置 `BUN_VERSION=1.4.5`（或使用支持 Bun 的构建镜像）。
 
+### 线上实例与自定义域名
+
+- 线上地址：<https://llm-cosmos.gt610.dpdns.org/>
+- 发布用的共享资源：`dist/`（12 个文件，约 1.3 MB），Wrangler 名称 `llm-cosmos`。
+
+绑定自定义域名（Cloudflare 控制台）：**Workers & Pages → llm-cosmos → Settings → Domains & Routes → Add → Custom domain**，填域名后 Cloudflare 会自动建 DNS 记录和证书。用 Wrangler 的话，可以在 `wrangler.jsonc` 里加：
+
+```jsonc
+"routes": [{ "pattern": "cosmos.example.com", "custom_domain": true }]
+```
+
+换域名后记得同步改 `.env.production` 里的 `SITE_URL`，或构建时用环境变量覆盖：
+
+```bash
+SITE_URL=https://cosmos.example.com bun run build
+```
+
+`SITE_URL` 会写进 `<link rel="canonical">`、`og:url`、绝对地址的 `og:image` / `twitter:image`——X、Facebook 这类爬虫不认相对路径；不设置时构建会退回根相对路径并去掉 canonical，避免指向不属于你的域名。
+
+> 如果开了 WAF / 托管质询：真实浏览器能自动过，但 **X、Slack 等链接预览爬虫可能拿到 403**，`og:image` 就不会显示。需要的话给 Worker 路由加一条 Skip 规则，或对该路由放宽 Security Level。
+
 - [Cloudflare Workers · Static Assets 的 SPA 路由](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 - [Cloudflare Pages · Build image / Bun 版本](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-Cloudflare 上没有实际部署，因此没有写死任何生产域名或 canonical 链接。源码仓库是 [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos)。
+线上实例已经部署在 Cloudflare Workers，源码仓库是 [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos)。
 
 ## 项目结构
 

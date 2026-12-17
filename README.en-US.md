@@ -99,10 +99,31 @@ bun run deploy:dry-run      # validate and bundle without uploading
 
 Cloudflare Pages works too: build command `bun run build`, output directory `dist`, and `BUN_VERSION=1.4.5` in the build environment.
 
+### Live instance and custom domains
+
+- Live: <https://llm-cosmos.gt610.dpdns.org/>
+- Shared assets: `dist/` (12 files, ~1.3 MB); the Wrangler name is `llm-cosmos`.
+
+To bind a custom domain, open **Workers & Pages → llm-cosmos → Settings → Domains & Routes → Add → Custom domain** in the dashboard; Cloudflare creates the DNS record and certificate. With Wrangler, add to `wrangler.jsonc`:
+
+```jsonc
+"routes": [{ "pattern": "cosmos.example.com", "custom_domain": true }]
+```
+
+After changing domains, update `SITE_URL` in `.env.production`, or override it for one build:
+
+```bash
+SITE_URL=https://cosmos.example.com bun run build
+```
+
+`SITE_URL` fills `<link rel="canonical">`, `og:url` and absolute `og:image` / `twitter:image` URLs — X and Facebook do not resolve relative paths. Without it the build falls back to root-relative paths and drops the canonical link rather than pointing at a host you do not own.
+
+> If you keep a WAF / managed challenge in front: real browsers pass automatically, but **link-preview crawlers (X, Slack) may receive 403**, which hides `og:image`. Add a Skip rule for the Worker route, or relax the Security Level for it.
+
 - [Cloudflare Workers · Static Assets single-page application routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 - [Cloudflare Pages · Build image / Bun version](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-Nothing is deployed on Cloudflare, so there is no production domain and no canonical link baked into the HTML. The source repository is [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos).
+The live instance runs on Cloudflare Workers; the source repository is [GT-610/llm-cosmos](https://github.com/GT-610/llm-cosmos).
 
 ## Project layout
 
