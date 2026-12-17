@@ -1,0 +1,11 @@
+// Cloudflare Workers Static Assets — deploy the Vite build with `bunx wrangler deploy`.
+// https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "llm-cosmos",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
