@@ -263,15 +263,48 @@ test.describe('LLM Cosmos · desktop', () => {
     await expect(page.getByTestId('speed-1')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByTestId('speed-100')).toContainText('AI圈一天人间一年');
 
-    // Resume at 100×: the comet must sweep from perihelion (fast) to aphelion (slow) and back.
+    // Resume at 100×: the comet must sweep from perihelion (fast) to aphelion
+    // (slow) and back. At 100× the extremes only last a few frames, so polling
+    // from the test process is a race — record every HUD mutation in the page
+    // instead and assert the extremes were observed.
     const hudSpeed = page.getByTestId('hud-speed');
     const hudStatus = page.getByTestId('hud-status');
     await expect(hudStatus).toContainText('近日点');
     await expect(hudSpeed).toHaveText(/^×2\.\d+$/);
+
     await page.getByTestId('play-pause').click();
-    await expect.poll(async () => hudStatus.innerText(), { timeout: 5000 }).toContain('远日点');
-    await expect(hudSpeed).toHaveText(/^×0\.3\d$/);
-    await expect.poll(async () => hudStatus.innerText(), { timeout: 5000 }).toContain('近日点');
+    const samples = await page.evaluate(
+      () =>
+        new Promise<{ statuses: string[]; speeds: number[] }>((resolve) => {
+          const statusEl = document.querySelector('[data-testid="hud-status"]')!;
+          const speedEl = document.querySelector('[data-testid="hud-speed"]')!;
+          const statuses = new Set<string>();
+          const speeds = new Set<number>();
+          const record = () => {
+            statuses.add((statusEl.textContent ?? '').trim());
+            const n = Number((speedEl.textContent ?? '').replace(/[^\d.]/g, ''));
+            if (Number.isFinite(n)) speeds.add(Math.round(n * 100) / 100);
+          };
+          record();
+          const observer = new MutationObserver(record);
+          observer.observe(document.querySelector('.stage-hud')!, {
+            subtree: true,
+            characterData: true,
+            childList: true,
+          });
+          // One orbit at 100× is 0.88s, so 3s sees several.
+          setTimeout(() => {
+            observer.disconnect();
+            record();
+            resolve({ statuses: [...statuses], speeds: [...speeds] });
+          }, 3000);
+        }),
+    );
+
+    expect(samples.statuses.some((s) => s.includes('近日点'))).toBe(true);
+    expect(samples.statuses.some((s) => s.includes('远日点'))).toBe(true);
+    expect(Math.max(...samples.speeds)).toBeGreaterThan(2.5);
+    expect(Math.min(...samples.speeds)).toBeLessThan(0.4);
     expect(await page.locator('.orbit-flow--outer').evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
 
     // 1× is the normal pace: slower than 5×, which is slower than 100×.
