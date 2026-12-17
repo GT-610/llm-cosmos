@@ -1,0 +1,4 @@
+# Shows the "Sponsor" button on the repository sidebar.
+# Unified sponsorship page (GitHub does not need a GitHub Sponsors profile for
+# the `custom` entries).
+custom: ['https://gt610.dpdns.org/sponsor/']

@@ -19,6 +19,7 @@
 - **DeepSeek 周期**：彗星按开普勒方程绕行，近日点加速长尾、远日点减速短尾；左上 HUD 会实时显示「近日点 · 疾驰」或「远日点 · 慢滑」以及当前轨道速度（×2.86 ↔ ×0.35）。
 - **暂停、倍速、缩放、平移**：`Space` 暂停/播放；`1×` 正常、`5×` 加速、`100×` 的「AI圈一天人间一年」；缩放按 25% 步进，最大 400%，**只有 `Ctrl` / `⌘` + 滚轮才会缩放**，放大后可以直接拖动画面。
 - **把这一刻分享出去**：当前阶段和主题都在 URL hash 里（如 `#stage=inner-top&theme=paper`），复制链接即可复现同一张星图。
+- **页脚**：指向 [GitHub 源码](https://github.com/GT-610/llm-cosmos) 的入口，以及一枚由 [Vercount](https://vercount.one) 提供的全站访问量 / 独立访客计数。
 
 ## 快速开始
 
@@ -56,6 +57,21 @@ bun run preview      # 本地预览构建产物：http://127.0.0.1:4173
 - 手机上的按钮与输入控件最小 44px，正文不会横向溢出。
 - 彗星由 `requestAnimationFrame` + 开普勒方程驱动；**暂停时不再调度帧**，同时 CSS 的轨道流光、卫星信号、千问漂浮也都会停住。
 - `prefers-reduced-motion: reduce` 时默认以暂停态载入（仍可手动播放），星点闪烁、抽屉等动画会关闭。
+
+## 赞助
+
+如果这张星图让你笑了一下，可以在这里请作者喝杯咖啡：<https://gt610.dpdns.org/sponsor/>
+
+页脚和顶栏的「♥ 赞助」都指向同一个地址；仓库侧边栏的 **Sponsor** 按钮来自 [.github/FUNDING.yml](.github/FUNDING.yml)。赞助完全自愿，不影响任何功能。
+
+## 页脚与访问统计
+
+页脚右侧有四件东西：Vercount 计数器、GitHub 源码链接、赞助入口、和项目标识。
+
+- 计数器在页面**空闲后**才注入 `https://events.vercount.one/js`，不参与首屏竞争；脚本 8 秒内没有回数字（被广告拦截器、内网 DNS 或离线挡住）就自动隐藏，不会留下一个坏掉的「—」。
+- 在 `localhost`、`127.0.0.1`、`.local` 和私有网段下**不会发起请求**：Vercount 按域名计数，本地访问会落到一个公共桶里，显示的数字和本站无关，所以本地直接不显示。
+- 它是一个第三方服务：每次计数会向 `events.vercount.one` 发送请求（包含来源域名与浏览器信息，服务方文档提到会做 UA 检测与指纹风控）。不想被统计，用 uBlock 加一条 `||events.vercount.one^` 即可，计数器会自动隐藏，其它功能不受影响。
+- 不需要计数时，删掉 [src/components/VisitCounter.tsx](src/components/VisitCounter.tsx) 和 `App.tsx` 里的那一行引用即可。e2e 里该域名被本地桩替代，测试不会打到外网。
 
 ## 性能
 
@@ -133,7 +149,7 @@ src/
   data/logs.ts         17 篇观测日志、15 条 Fact-Check（素材出处见 docs/log-sources.md）
   lib/orbits.ts        桌面/手机两套椭圆几何、开普勒方程、彗尾角度
   lib/stageSpec.ts     每个布局的节点坐标、标签折行、吉克卫星/小行星带参数
-  components/          OrbitStage（SVG 星图）、ObservationPanel、MobileSheet、Starfield 等
+  components/          OrbitStage（SVG 星图）、ObservationPanel、MobileSheet、Starfield、VisitCounter 等
   hooks/               useMediaQuery / useStageViewport（viewBox 缩放平移）
   index.css            两套主题的全部样式（纯 CSS）
   assets/fonts/        4 个按字符切片的 WOFF2 子集（bun run fonts 生成）

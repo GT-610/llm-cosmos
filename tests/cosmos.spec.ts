@@ -2,6 +2,20 @@ import { expect, test, type Page } from '@playwright/test';
 import { FACT_CHECKS, LOGS } from '../src/data/logs';
 import { STAGE_IDS, SPEEDS } from '../src/data/nodes';
 
+/**
+ * Keep the suite hermetic: the footer counter talks to events.vercount.one, so
+ * every test answers that request locally instead of hitting the network.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.route('**/events.vercount.one/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/javascript',
+      body: '/* vercount stubbed in e2e */',
+    }),
+  );
+});
+
 /** Collect console errors and page errors for the lifetime of a test. */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -30,6 +44,10 @@ const QWEN_TEST_IDS = ['qwen-node-0.8b', 'qwen-node-4b', 'qwen-node-9b', 'qwen-n
 test.describe('LLM Cosmos · desktop', () => {
   test('defaults to the observatory, the here log, and every original target', async ({ page }) => {
     const errors = watchErrors(page);
+    const vercountRequests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('events.vercount.one')) vercountRequests.push(req.url());
+    });
     await page.goto('/');
     await expect(page.locator('.app')).toHaveAttribute('data-theme', 'observatory');
     await expect.poll(async () => (await hashParams(page)).get('stage')).toBe('here');
@@ -68,6 +86,27 @@ test.describe('LLM Cosmos · desktop', () => {
       await expect(page.getByTestId(s.testId)).toContainText(s.sub);
     }
     await expect(page.getByTestId('speed-1')).toHaveAttribute('aria-pressed', 'true');
+
+    // Footer: open-source link + the third-party visitor counter.
+    const repoLink = page.getByTestId('repo-link');
+    await expect(repoLink).toHaveAttribute('href', 'https://github.com/GT-610/llm-cosmos');
+    await expect(repoLink).toHaveAttribute('target', '_blank');
+    await expect(repoLink).toHaveAttribute('rel', /noopener/);
+    // Sponsorship: the header pill and the footer link point at the same page.
+    const sponsorPill = page.getByTestId('sponsor-topbar');
+    await expect(sponsorPill).toBeVisible();
+    await expect(sponsorPill).toHaveAttribute('href', 'https://gt610.dpdns.org/sponsor/');
+    await expect(sponsorPill).toHaveAttribute('rel', /noopener/);
+    const sponsorLink = page.getByTestId('sponsor-link');
+    await expect(sponsorLink).toHaveAttribute('href', 'https://gt610.dpdns.org/sponsor/');
+    await expect(sponsorLink).toContainText('赞助');
+
+    // The counter is hostname-gated: on 127.0.0.1 it must not render and must
+    // not call out to Vercount (local traffic would land in a shared bucket).
+    await expect(page.getByTestId('visit-counter')).toHaveCount(0);
+    expect(await page.evaluate(() => location.hostname)).toBe('127.0.0.1');
+    expect(vercountRequests).toEqual([]);
+
     expect(errors).toEqual([]);
   });
 
@@ -425,6 +464,13 @@ test.describe('LLM Cosmos · mobile bottom sheet', () => {
 
     // No horizontal overflow on the small screen.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+    // The header pill is hidden on phones; the footer link is the sponsor entry.
+    await expect(page.getByTestId('sponsor-topbar')).toBeHidden();
+    const footerSponsor = page.getByTestId('sponsor-link');
+    await expect(footerSponsor).toBeVisible();
+    const sponsorBox = (await footerSponsor.boundingBox())!;
+    expect(sponsorBox.height).toBeGreaterThanOrEqual(24);
 
     // Drawer close button is also a comfortable touch target.
     await page.locator('.open-log').click();

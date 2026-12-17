@@ -19,6 +19,7 @@
 - **The DeepSeek comet** follows Kepler's equation: fast with a long tail near perihelion, slow and short near aphelion. A live HUD shows "近日点 · 疾驰" / "远日点 · 慢滑" and the current orbital speed (×2.86 ↔ ×0.35).
 - **Play/pause, time warp, zoom, pan.** `Space` toggles playback; `1×`, `5×` and `100×` are the speed presets (`100×` is labelled "AI圈一天人间一年"); zoom up to 400% with **Ctrl/⌘ + wheel only**, and drag once zoomed.
 - **Share the moment.** Stage and theme live in the URL hash (e.g. `#stage=inner-top&theme=paper`), so copying the link reproduces the same sky.
+- **Footer**: a link to the [source on GitHub](https://github.com/GT-610/llm-cosmos) and a site-wide visit / visitor counter powered by [Vercount](https://vercount.one).
 
 ## Quick start
 
@@ -56,6 +57,21 @@ The package manager is pinned to Bun (`packageManager: bun@1.4.5`).
 - On phones, buttons and inputs are at least 44px tall, and nothing overflows horizontally.
 - The comet is driven by `requestAnimationFrame` and Kepler's equation. **While paused no frames are scheduled**, and the CSS orbit flows, satellite signal and Qwen drift all pause too.
 - With `prefers-reduced-motion: reduce` the app loads paused by default (play still works), and twinkling stars / sheet animations are turned off.
+
+## Sponsorship
+
+If this star chart made you smile, you can buy the author a coffee: <https://gt610.dpdns.org/sponsor/>
+
+The "♥ 赞助" entry in the header and the footer both point there; the **Sponsor** button on the repository comes from [.github/FUNDING.yml](.github/FUNDING.yml). Sponsoring is entirely optional and changes nothing about the app.
+
+## Footer and visit counter
+
+The right side of the footer holds four things: the Vercount counter, the GitHub source link, the sponsor entry, and the project stamp.
+
+- The counter injects `https://events.vercount.one/js` only after the page goes **idle**, so it never competes with first paint. If no number arrives within about 8 seconds (ad blocker, private DNS, offline) it removes itself rather than leaving a broken "—".
+- On `localhost`, `127.0.0.1`, `.local` and private ranges it **does not fire at all**: Vercount keys counters by hostname, and local traffic lands in a shared bucket whose numbers have nothing to do with your site.
+- It is a third-party service: each count sends a request to `events.vercount.one` (including the referring domain and browser details; their docs mention user-agent checks and fingerprint-based abuse control). To opt out, add a uBlock rule for `||events.vercount.one^` — the counter hides itself and nothing else changes.
+- To drop counting entirely, delete [src/components/VisitCounter.tsx](src/components/VisitCounter.tsx) and its one usage in `App.tsx`. In e2e the domain is stubbed locally, so tests never touch the network.
 
 ## Performance
 
@@ -133,7 +149,7 @@ src/
   data/logs.ts         17 observation logs, 15 fact-checks (sources in docs/log-sources.md)
   lib/orbits.ts        desktop / phone ellipse geometry, Kepler solver, tail angle
   lib/stageSpec.ts     per-layout coordinates, label wraps, Grok + Qwen belt specs
-  components/          OrbitStage (SVG chart), ObservationPanel, MobileSheet, Starfield…
+  components/          OrbitStage (SVG chart), ObservationPanel, MobileSheet, Starfield, VisitCounter…
   hooks/               useMediaQuery / useStageViewport (viewBox zoom & pan)
   index.css            all styles for both themes (plain CSS)
   assets/fonts/        four character-sliced WOFF2 subsets (built by bun run fonts)

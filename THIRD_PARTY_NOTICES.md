@@ -36,6 +36,12 @@ sources.
 | Noto Sans SC Variable | `ofl/notosanssc/NotoSansSC[wght].ttf` | The Noto Sans SC Project Authors | SIL OFL 1.1 |
 | ZCOOL KuaiLe | `ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf` | Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile) | SIL OFL 1.1 |
 
+## Services
+
+| Service | What it does | Notes |
+| --- | --- | --- |
+| [Vercount](https://vercount.one) ([source](https://github.com/EvanNotFound/vercount), GPL-3.0) | Site-wide page views and unique visitors shown in the footer | We only load their hosted script (`events.vercount.one/js`); no Vercount code is vendored or redistributed here. It sends the referring domain and browser details on each count, is skipped on local/private hosts, and removes itself when blocked. Drop `VisitCounter` to opt out. |
+
 ## Libraries
 
 | Library | Licence | Use |

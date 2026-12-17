@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   ChevronRight,
+  CodeXml,
+  Heart,
   Minus,
   Pause,
   PenLine,
@@ -15,6 +17,7 @@ import { OrbitStage } from './components/OrbitStage';
 import { ObservationPanel, stageTitle } from './components/ObservationPanel';
 import { MobileSheet } from './components/MobileSheet';
 import { Starfield } from './components/Starfield';
+import { VisitCounter } from './components/VisitCounter';
 import { FACT_CHECKS } from './data/logs';
 import {
   QWEN_BODIES,
@@ -30,6 +33,8 @@ import { useMediaQuery } from './hooks/useMediaQuery';
 import { useStageViewport } from './hooks/useStageViewport';
 
 const THEME_KEY = 'llm-cosmos:theme';
+const REPO_URL = 'https://github.com/GT-610/llm-cosmos';
+const SPONSOR_URL = 'https://gt610.dpdns.org/sponsor/';
 const COMPACT_QUERY = '(max-width: 1000px)';
 
 interface ViewState {
@@ -295,31 +300,44 @@ export default function App() {
           </div>
         </div>
 
-        <div className="theme-switch" role="group" aria-label="视觉主题">
-          <button
-            type="button"
-            className="theme-option"
-            data-testid="theme-observatory"
-            aria-pressed={view.theme === 'observatory'}
-            aria-label="深空天文台主题"
-            onClick={() => changeTheme('observatory')}
+        <div className="topbar-actions">
+          <a
+            className="sponsor-pill"
+            data-testid="sponsor-topbar"
+            href={SPONSOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <Telescope size={15} aria-hidden="true" />
-            <span className="theme-label-long">深空天文台</span>
-            <span className="theme-label-short">深空</span>
-          </button>
-          <button
-            type="button"
-            className="theme-option"
-            data-testid="theme-paper"
-            aria-pressed={view.theme === 'paper'}
-            aria-label="原版手绘梗图主题"
-            onClick={() => changeTheme('paper')}
-          >
-            <PenLine size={15} aria-hidden="true" />
-            <span className="theme-label-long">原版手绘梗图</span>
-            <span className="theme-label-short">手绘</span>
-          </button>
+            <Heart size={13} aria-hidden="true" />
+            <span>赞助</span>
+          </a>
+
+          <div className="theme-switch" role="group" aria-label="视觉主题">
+            <button
+              type="button"
+              className="theme-option"
+              data-testid="theme-observatory"
+              aria-pressed={view.theme === 'observatory'}
+              aria-label="深空天文台主题"
+              onClick={() => changeTheme('observatory')}
+            >
+              <Telescope size={15} aria-hidden="true" />
+              <span className="theme-label-long">深空天文台</span>
+              <span className="theme-label-short">深空</span>
+            </button>
+            <button
+              type="button"
+              className="theme-option"
+              data-testid="theme-paper"
+              aria-pressed={view.theme === 'paper'}
+              aria-label="原版手绘梗图主题"
+              onClick={() => changeTheme('paper')}
+            >
+              <PenLine size={15} aria-hidden="true" />
+              <span className="theme-label-long">原版手绘梗图</span>
+              <span className="theme-label-short">手绘</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -451,7 +469,32 @@ export default function App() {
 
       <footer className="footer">
         <span className="footer-disclaimer">纯属娱乐，不代表对各模型的真实评价</span>
-        <span className="footer-meta">LLM COSMOS · MIT · Built with Bun</span>
+        <div className="footer-meta">
+          <VisitCounter />
+          <a
+            className="footer-link"
+            data-testid="repo-link"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <CodeXml size={12} aria-hidden="true" />
+            <span>GitHub 源码</span>
+            <span className="sr-only">（在新窗口打开）</span>
+          </a>
+          <a
+            className="footer-link footer-link--sponsor"
+            data-testid="sponsor-link"
+            href={SPONSOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Heart size={11} aria-hidden="true" />
+            <span>赞助</span>
+            <span className="sr-only">（在新窗口打开）</span>
+          </a>
+          <span className="footer-brand">LLM COSMOS · MIT · Built with Bun</span>
+        </div>
       </footer>
 
       {isCompact && sheetOpen && (
